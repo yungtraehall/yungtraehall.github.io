@@ -44,11 +44,11 @@ const tierOddsProfiles = {
 // Bananza contains only RU, UU, OU, and Uber. Use explicit targets there so
 // the absent NU/PU/ZU tiers do not silently add their shares to RU.
 const bananzaOddsProfiles = {
-    "--": { ZU: 0, PU: 0, NU: 0, RU: 71.99, UU: 20.51, OU: 6.47, Uber: 1.03 },
-    "-":  { ZU: 0, PU: 0, NU: 0, RU: 67.40, UU: 25.10, OU: 6.00, Uber: 1.50 },
-    "=":  { ZU: 0, PU: 0, NU: 0, RU: 57.83, UU: 29.52, OU: 10.00, Uber: 2.65 },
-    "+":  { ZU: 0, PU: 0, NU: 0, RU: 31.02, UU: 35.98, OU: 28.00, Uber: 5.00 },
-    "++": { ZU: 0, PU: 0, NU: 0, RU: 16.97, UU: 37.20, OU: 38.82, Uber: 7.01 }
+    "--": { ZU: 0, PU: 0, NU: 0, RU: 72.98, UU: 23.51, OU: 2.45, Uber: 1.06 },
+    "-":  { ZU: 0, PU: 0, NU: 0, RU: 67.79, UU: 27.15, OU: 3.55, Uber: 1.51 },
+    "=":  { ZU: 0, PU: 0, NU: 0, RU: 58.50, UU: 32.97, OU: 5.85, Uber: 2.68 },
+    "+":  { ZU: 0, PU: 0, NU: 0, RU: 24.64, UU: 40.50, OU: 29.04, Uber: 5.82 },
+    "++": { ZU: 0, PU: 0, NU: 0, RU: 10.98, UU: 37.72, OU: 41.30, Uber: 10.00 }
 };
 const bananzaPoolMembers = new WeakSet(BANANZA_POKEMON);
 

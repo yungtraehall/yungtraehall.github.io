@@ -100,11 +100,11 @@ for (const profile of Object.values(generator.tierOddsProfiles)) {
     assert.equal(Object.values(profile).reduce((sum, value) => sum + value, 0), 100);
 }
 const bananzaTargets = {
-    "--": {Uber:1.03, OU:6.47, UU:20.51, RU:71.99},
-    "-":  {Uber:1.50, OU:6.00, UU:25.10, RU:67.40},
-    "=":  {Uber:2.65, OU:10.00, UU:29.52, RU:57.83},
-    "+":  {Uber:5.00, OU:28.00, UU:35.98, RU:31.02},
-    "++": {Uber:7.01, OU:38.82, UU:37.20, RU:16.97}
+    "--": {Uber:1.06, OU:2.45, UU:23.51, RU:72.98},
+    "-":  {Uber:1.51, OU:3.55, UU:27.15, RU:67.79},
+    "=":  {Uber:2.68, OU:5.85, UU:32.97, RU:58.50},
+    "+":  {Uber:5.82, OU:29.04, UU:40.50, RU:24.64},
+    "++": {Uber:10.00, OU:41.30, UU:37.72, RU:10.98}
 };
 for (const [mode, targets] of Object.entries(bananzaTargets)) {
     const profile = generator.bananzaOddsProfiles[mode];
@@ -392,7 +392,6 @@ for (const id of ["kyurem", "zacian"]) {
 }
 console.log("Mewtwo actual slot percentages (Gen 1 / National Dex / Bananza, Uber++):", mewtwoChances.map(p => (p * 100).toFixed(6) + "%").join(" / "));
 // Ordinary, featured OU/Uber, and AG probabilities follow their tier weights.
-// Bananza OU dips from -- to - under the requested profile.
 for (const id of ["mewtwo", "zacian", "dragapult", "koraidon"]) {
     const pool = generator.datasets.bananza;
     const pulled = modes.map(mode => forceFirstPokemon(pool, id, mode));
@@ -544,7 +543,7 @@ const weightedUberTotal = bananza.filter(pokemon => pokemon.tier === "Uber")
     .reduce((sum, pokemon) => sum + generator.getPokemonPullWeight(pokemon), 0);
 const forcedTeam = generator.generateTeam(bananza, "Uber", "++");
 assert.equal(forcedTeam[0].sourceTier, "AG");
-assert.ok(Math.abs(forcedTeam[0].pullProbability - 0.0701 * 0.10 / weightedUberTotal) < 1e-12);
+assert.ok(Math.abs(forcedTeam[0].pullProbability - 0.10 * 0.10 / weightedUberTotal) < 1e-12);
 assert.equal(new Set(forcedTeam.map(pokemon => pokemon.id)).size, 6);
 seededMath.random = random;
 
