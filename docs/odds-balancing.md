@@ -25,10 +25,10 @@ standard profile above.
 
 | Bananza tier | -- | - | = | + | ++ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Uber | 1.03% | 1.50% | 2.65% | 5.00% | 7.01% |
-| OU | 6.47% | 6.00% | 10.00% | 28.00% | 38.82% |
-| UU | 20.51% | 25.10% | 29.52% | 35.98% | 37.20% |
-| RU | 71.99% | 67.40% | 57.83% | 31.02% | 16.97% |
+| Uber | 1.06% | 1.51% | 2.68% | 5.82% | 10.00% |
+| OU | 2.45% | 3.55% | 5.85% | 29.04% | 41.30% |
+| UU | 23.51% | 27.15% | 32.97% | 40.50% | 37.72% |
+| RU | 72.98% | 67.79% | 58.50% | 24.64% | 10.98% |
 | NU/PU/ZU | 0% | 0% | 0% | 0% | 0% |
 
 Lower maximum tiers remove stronger tier weights and normalize the remaining weights. A tier absent from the pool folds into the nearest weaker tier, or the nearest stronger tier if none exists below it. This preserves the previous handling of historical and Champions pools. A tier exhausted by selecting its last member rebalances among remaining tiers. Teams still contain six distinct Pokemon/forms.
@@ -56,7 +56,7 @@ Rare OU uses a 0.70× individual weight (previously 0.75×), and Rare Uber uses
 in the same tier. Tier profiles and AG's 0.10× modifier are preserved; displayed
 percentages and colors use the new actual draw-slot probabilities.
 
-At Uber++ in the first draw slot, Mewtwo has approximately 2.98% chance in Gen 1, 0.0995% in National Dex, and 0.09894% in Bananza with these category weights. The last two remain Very Rare. Strengthening Odds increases the OU/Uber chances when those tiers compete with lower tiers. If a type filter leaves only one available tier, its share is already 100%, and changing tier Odds cannot increase it further.
+At Uber++ in the first draw slot, Mewtwo has approximately 2.98% chance in Gen 1, 0.0995% in National Dex, and 0.14114% in Bananza with these category weights. These chances correspond to Uncommon, Very Rare, and Rare, respectively. Strengthening Odds increases the OU/Uber chances when those tiers compete with lower tiers. If a type filter leaves only one available tier, its share is already 100%, and changing tier Odds cannot increase it further.
 
 ## Individual rarity categories
 
