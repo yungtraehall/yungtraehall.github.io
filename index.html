@@ -57,7 +57,7 @@
 
             <div class="setting" id="type-pool-setting" hidden>
                 <span class="setting-label" id="type-pool-label">Bananza Types</span>
-                <details id="type-pool-select" class="type-pool-picker">
+                <details name="bananza-filter" id="type-pool-select" class="type-pool-picker">
                     <summary id="type-pool-summary">All types</summary>
                     <div class="type-pool-options" role="group" aria-labelledby="type-pool-label">
                         <label><input type="checkbox" value="All" checked> All types</label>
@@ -82,6 +82,21 @@
                     </div>
                 </details>
                 <small id="type-pool-note" aria-live="polite"></small>
+            </div>
+
+            <div class="setting" id="tier-pool-setting" hidden>
+                <span class="setting-label" id="tier-pool-label">Bananza Tiers</span>
+                <details name="bananza-filter" id="tier-pool-select" class="type-pool-picker">
+                    <summary id="tier-pool-summary" aria-labelledby="tier-pool-label tier-pool-summary">All tiers</summary>
+                    <div class="type-pool-options" role="group" aria-labelledby="tier-pool-label">
+                        <label><input type="checkbox" value="All" checked> All tiers</label>
+                        <label><input type="checkbox" value="AG"> AG</label>
+                        <label><input type="checkbox" value="Uber"> Uber</label>
+                        <label><input type="checkbox" value="OU"> OU</label>
+                        <label><input type="checkbox" value="UU"> UU</label>
+                        <label><input type="checkbox" value="RU"> RU</label>
+                    </div>
+                </details>
             </div>
 
             <div class="setting" id="bananza-count-setting" hidden>

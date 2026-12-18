@@ -14,7 +14,7 @@ assert.match(revealStyles, /\.reveal-overlay\.rare-reveal\.pokemon-revealed \.re
 const tiers = ["ZU", "PU", "NU", "RU", "UU", "OU", "Uber"];
 const types = ["Bug", "Dark", "Dragon", "Electric", "Fairy", "Fighting", "Fire", "Flying", "Ghost", "Grass", "Ground", "Ice", "Normal", "Poison", "Psychic", "Rock", "Steel", "Water"];
 const typeCheckboxes = ["All", ...types].map(value => ({ type: "checkbox", value, checked: value === "All" }));
-assert.match(revealMarkup, /<details id="type-pool-select" class="type-pool-picker">/);
+assert.match(revealMarkup, /<details [^>]*id="type-pool-select"/);
 for (const type of ["All", ...types]) {
     assert.ok(revealMarkup.includes(`type="checkbox" value="${type}"`));
 }
@@ -38,6 +38,12 @@ function element(id) {
 }
 
 element("pool-select").value = "gen9";
+const tierMarkup = revealMarkup.split('id="tier-pool-select"')[1].split("</details>")[0];
+const tierBoxes = Array.from(tierMarkup.matchAll(/type="checkbox" value="([^"]+)"( checked)?/g),
+    ([, value, checked]) => ({ type: "checkbox", value, checked: Boolean(checked) }));
+element("tier-pool-select").querySelectorAll = () => tierBoxes;
+let changeTier;
+element("tier-pool-select").addEventListener = (event, handler) => { if (event === "change") changeTier = handler; };
 element("type-pool-select").querySelectorAll = () => typeCheckboxes;
 element("bananza-count-select").value = "6";
 element("tier-select").value = "Uber";
@@ -430,6 +436,27 @@ assert.ok(!generator.getActivePokemonPool("bananza", "Steel").some(p => p.id ===
 assert.ok(generator.getActivePokemonPool("bananza", "Psychic").some(p => p.id === "mewtwo"));
 assert.equal(generator.getActivePokemonPool("gen9", "Bug"), generator.datasets.gen9);
 element("pool-select").value = "bananza";
+function checkTier(value) {
+    const target = tierBoxes.find(box => box.value === value);
+    target.checked = true;
+    changeTier({target});
+}
+checkTier("OU");
+assert.equal(generator.simulateTeams(20).tierCounts.OU, 120);
+checkTier("UU");
+const mixed = generator.simulateTeams(100);
+assert.equal(mixed.tierCounts.OU + mixed.tierCounts.UU, 600);
+assert.ok(mixed.tierCounts.OU > 0 && mixed.tierCounts.UU > 0);
+checkTier("All");
+checkTier("AG");
+assert.equal(element("generate-button").disabled, true);
+assert.throws(() => generator.simulateTeams(1), /Too few/);
+element("bananza-count-select").value = "5";
+generator.updateTierAvailability();
+assert.equal(element("generate-button").disabled, false);
+assert.equal(generator.simulateTeams(1).tierCounts.Uber, 5);
+element("bananza-count-select").value = "6";
+checkTier("All");
 const bugCheckbox = typeCheckboxes.find(box => box.value === "Bug");
 const fireCheckbox = typeCheckboxes.find(box => box.value === "Fire");
 const allCheckbox = typeCheckboxes[0];
@@ -448,6 +475,11 @@ assert.equal(combinedPool.length, new Set([...bugPool, ...firePool]).size);
 assert.ok(combinedPool.length > bugPool.length && combinedPool.length > firePool.length);
 assert.equal(combinedPool.filter(p => p.id === "volcarona").length, 1);
 assert.ok(combinedPool.every(p => context.details[p.id].modern.types.some(type => ["Bug", "Fire"].includes(type))));
+checkTier("OU");
+const filtered = vm.runInContext('getCurrentFilters("bananza").pokemonPool', context);
+assert.deepEqual(filtered, combinedPool.filter(p => p.tier === "OU"));
+assert.equal(generator.simulateTeams(5).tierCounts.OU, 30);
+checkTier("All");
 const multiTeam = generator.generateTeam(combinedPool, "Uber", "=", 6);
 verifySlotProbabilities(multiTeam, combinedPool, "Uber", "=");
 bugCheckbox.checked = false;
