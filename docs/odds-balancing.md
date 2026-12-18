@@ -31,6 +31,13 @@ standard profile above.
 | RU | 72.98% | 67.79% | 58.50% | 24.64% | 10.98% |
 | NU/PU/ZU | 0% | 0% | 0% | 0% | 0% |
 
+Bananza Tiers defaults to All tiers. Checking OU alone makes every slot OU.
+Multiple checked tiers allow any of them, without guaranteeing one of each.
+The type filter also applies. The remaining tier weights are normalized without
+redistributing excluded weights. AG and Uber can be selected separately and
+share the Uber weight when both are enabled. If too few distinct forms qualify,
+reduce the count or broaden the filters.
+
 Lower maximum tiers remove stronger tier weights and normalize the remaining weights. A tier absent from the pool folds into the nearest weaker tier, or the nearest stronger tier if none exists below it. This preserves the previous handling of historical and Champions pools. A tier exhausted by selecting its last member rebalances among remaining tiers. Teams still contain six distinct Pokemon/forms.
 
 OU and Uber keep their existing individual usage adjustment. UU and lower are equal within their tiers. The tier increase therefore also increases individual OU and Uber chances.

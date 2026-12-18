@@ -310,7 +310,10 @@ let revealAudioToken = 0;
 const typePoolSelect = document.getElementById("type-pool-select");
 const typePoolSummary = document.getElementById("type-pool-summary");
 const typePoolCheckboxes = Array.from(typePoolSelect.querySelectorAll('input[type="checkbox"]'));
-const allTypesCheckbox = typePoolCheckboxes.find(checkbox => checkbox.value === "All");
+const tierPoolSetting = document.getElementById("tier-pool-setting");
+const tierPoolSelect = document.getElementById("tier-pool-select");
+const tierPoolSummary = document.getElementById("tier-pool-summary");
+const tierPoolCheckboxes = Array.from(tierPoolSelect.querySelectorAll('input[type="checkbox"]'));
 const typePoolSetting = document.getElementById("type-pool-setting");
 const typePoolNote = document.getElementById("type-pool-note");
 const bananzaCountSetting = document.getElementById("bananza-count-setting");
@@ -337,6 +340,7 @@ poolSelect.addEventListener(
 );
 
 typePoolSelect.addEventListener("change", handleTypeSelectionChange);
+tierPoolSelect.addEventListener("change", event => handleFilterChange(event, tierPoolCheckboxes));
 bananzaCountSelect.addEventListener("change", updateTierAvailability);
 updateTierAvailability();
 
@@ -353,30 +357,51 @@ updateTierAvailability();
 */
 
 function getSelectedTypes() {
-    const selected = typePoolCheckboxes.filter(checkbox => checkbox.checked).map(checkbox => checkbox.value);
+    return getCheckedValues(typePoolCheckboxes);
+}
+
+function getCheckedValues(boxes) {
+    const selected = boxes.filter(checkbox => checkbox.checked).map(checkbox => checkbox.value);
     return selected.length === 0 || selected.includes("All") ? ["All"] : selected;
 }
 
 function handleTypeSelectionChange(event) {
+    handleFilterChange(event, typePoolCheckboxes);
+}
+
+function handleFilterChange(event, boxes) {
+    const allBox = boxes.find(box => box.value === "All");
     if (event.target.type !== "checkbox") return;
-    if (event.target === allTypesCheckbox && allTypesCheckbox.checked) {
-        typePoolCheckboxes.forEach(checkbox => {
-            if (checkbox !== allTypesCheckbox) checkbox.checked = false;
+    if (event.target === allBox && allBox.checked) {
+        boxes.forEach(checkbox => {
+            if (checkbox !== allBox) checkbox.checked = false;
         });
     } else if (event.target.checked) {
-        allTypesCheckbox.checked = false;
+        allBox.checked = false;
     }
-    if (!typePoolCheckboxes.some(checkbox => checkbox.checked)) allTypesCheckbox.checked = true;
+    if (!boxes.some(checkbox => checkbox.checked)) allBox.checked = true;
     updateTierAvailability();
 }
 
-function getActivePokemonPool(poolName, selectedTypes = ["All"]) {
+function getActivePokemonPool(poolName, selectedTypes = ["All"], selectedTiers = ["All"]) {
     const pool = datasets[poolName] || [];
+    if (poolName !== "bananza") return pool;
     const types = Array.isArray(selectedTypes) ? selectedTypes : [selectedTypes];
-    if (poolName !== "bananza" || types.length === 0 || types.includes("All")) return pool;
-    return pool.filter(pokemon =>
-        types.some(type => POKEMON_DETAILS_DATA[pokemon.id]?.modern.types.includes(type))
-    );
+    const anyType = !types.length || types.includes("All");
+    const anyTier = selectedTiers.includes("All");
+    if (anyType && anyTier) return pool;
+    return pool.filter(pokemon => {
+        const tier = pokemon.sourceTier === "AG" ? "AG" : pokemon.tier;
+        return (anyTier || selectedTiers.includes(tier)) &&
+            (anyType || types.some(type => POKEMON_DETAILS_DATA[pokemon.id]?.modern.types.includes(type)));
+    });
+}
+
+function getCurrentFilters(poolName) {
+    const selectedTypes = poolName === "bananza" ? getSelectedTypes() : ["All"];
+    const selectedTiers = poolName === "bananza" ? getCheckedValues(tierPoolCheckboxes) : ["All"];
+    const pokemonPool = getActivePokemonPool(poolName, selectedTypes, selectedTiers);
+    return { selectedTypes, selectedTiers, pokemonPool };
 }
 
 function getSelectedTeamSize() {
@@ -390,11 +415,13 @@ function updateTierAvailability() {
     const isBananza = poolSelect.value === "bananza";
     typePoolSetting.hidden = !isBananza;
     bananzaCountSetting.hidden = !isBananza;
-    const selectedTypes = isBananza ? getSelectedTypes() : ["All"];
-    const pokemonPool = getActivePokemonPool(poolSelect.value, selectedTypes);
+    tierPoolSetting.hidden = !isBananza;
+    const { selectedTypes, selectedTiers, pokemonPool } = getCurrentFilters(poolSelect.value);
+    tierPoolSummary.textContent = selectedTiers.includes("All") ? "All tiers" : selectedTiers.join(", ");
     typePoolSummary.textContent = selectedTypes[0] === "All" ? "All types"
         : selectedTypes.length <= 2 ? selectedTypes.join(", ") : selectedTypes.length + " types selected";
-    typePoolNote.textContent = pokemonPool.length + " Pokémon available. Matches any selected type; dual-type Pokémon appear once.";
+    typePoolNote.textContent = pokemonPool.length + " Pokémon available. " +
+        (pokemonPool.length < getSelectedTeamSize() ? "Choose fewer Pokémon or expand your filters." : "Matches any checked type and any checked tier.");
     if (!revealInProgress) generateButton.disabled = pokemonPool.length < getSelectedTeamSize();
 
     // Champions OU is an OU-only pool, even if Uber was selected before.
@@ -490,10 +517,12 @@ async function generatePokemon() {
         the current reveal animation is playing.
     */
 
-    if (revealInProgress) {
+    if (revealInProgress || generateButton.disabled) {
         return;
     }
 
+    tierPoolSelect.open = false;
+    typePoolSelect.open = false;
     revealInProgress = true;
     generateButton.disabled = true;
     generateButton.textContent = "Opening...";
@@ -502,8 +531,7 @@ async function generatePokemon() {
     const selectedPool =
         poolSelect.value;
 
-    const selectedTypes = selectedPool === "bananza" ? getSelectedTypes() : ["All"];
-    const pokemonPool = getActivePokemonPool(selectedPool, selectedTypes);
+    const { selectedTypes, selectedTiers, pokemonPool } = getCurrentFilters(selectedPool);
 
     const selectedTier = selectedPool === "bananza" ? "Uber" : tierSelect.value;
 
@@ -525,7 +553,8 @@ async function generatePokemon() {
             pokemonPool,
             selectedTier,
             selectedOdds,
-            teamSize
+            teamSize,
+            !selectedTiers.includes("All")
         );
 
 
@@ -537,6 +566,7 @@ async function generatePokemon() {
 
     generatedPokemon.forEach(pokemon => {
         pokemon.selectedPool = selectedPool;
+        pokemon.selectedTiers = [...selectedTiers];
         pokemon.selectedTypes = [...selectedTypes];
         pokemon.selectedType = selectedTypes.join(", ");
     });
@@ -1757,7 +1787,8 @@ function generateTeam(
     pokemonPool,
     selectedTier,
     selectedOdds,
-    count = 6
+    count = 6,
+    restrictTiers = false
 ) {
 
     if (!Number.isInteger(count) || count < 1 || count > 6) {
@@ -1791,6 +1822,9 @@ function generateTeam(
         cannot occur within one team.
     */
 
+    if (eligiblePokemon.length < count) {
+        throw new RangeError("Too few Pokémon for this team size. Expand the filters or choose fewer Pokémon.");
+    }
     const availablePokemon =
         [...eligiblePokemon];
 
@@ -1808,7 +1842,7 @@ function generateTeam(
             Roll the Smogon rarity tier.
         */
 
-        const tierSelection = getTierSelectionData(availablePokemon, pokemonPool, selectedTier, selectedOdds);
+        const tierSelection = getTierSelectionData(availablePokemon, pokemonPool, selectedTier, selectedOdds, restrictTiers);
         const rolledTier = weightedRandomChoice(tierSelection.availableTiers, tier => tierSelection.tierWeights[tier]);
         const tierWeightTotal = tierSelection.availableTiers.reduce((total, tier) => total + tierSelection.tierWeights[tier], 0);
         const rolledTierChance = tierSelection.tierWeights[rolledTier] / tierWeightTotal;
@@ -1883,7 +1917,8 @@ function getTierSelectionData(
     availablePokemon,
     pokemonPool,
     selectedTier,
-    selectedOdds
+    selectedOdds,
+    restrictTiers = false
 ) {
     const selectedTierPosition = tierOrder.indexOf(selectedTier);
     const ceilingTiers = tierOrder.slice(0, selectedTierPosition + 1);
@@ -1912,6 +1947,8 @@ function getTierSelectionData(
         let targetTier = tier;
 
         if (!structuralTiers.includes(tier)) {
+            // Explicit tier filters normalize only the remaining weights.
+            if (restrictTiers) return;
             targetTier = null;
 
             // Prefer the nearest weaker tier; otherwise use a stronger tier.
@@ -2292,8 +2329,7 @@ function simulateTeams(numberOfTeams = 10000) {
 
     const teamSize = getSelectedTeamSize();
 
-    const selectedTypes = selectedPool === "bananza" ? getSelectedTypes() : ["All"];
-    const pokemonPool = getActivePokemonPool(selectedPool, selectedTypes);
+    const { selectedTypes, selectedTiers, pokemonPool } = getCurrentFilters(selectedPool);
 
 
     const tierCounts = {
@@ -2317,7 +2353,8 @@ function simulateTeams(numberOfTeams = 10000) {
                 pokemonPool,
                 selectedTier,
                 selectedOdds,
-                teamSize
+                teamSize,
+                !selectedTiers.includes("All")
             );
 
 
@@ -2393,6 +2430,7 @@ function simulateTeams(numberOfTeams = 10000) {
         selectedPool,
         selectedType: selectedTypes.join(", "),
         selectedTypes,
+        selectedTiers,
         selectedTier,
         selectedOdds,
         teamSize,

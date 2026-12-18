@@ -1583,9 +1583,9 @@ body.reveal-active {
     box-shadow: 0 0 16px #fff6da, 0 0 38px #ffd670, 0 0 78px rgba(255,214,112,.6);
 }
 
-#type-pool-setting[hidden] { display: none; }
-#type-pool-setting { position: relative; }
-#type-pool-setting .setting-label { font-weight: bold; margin-bottom: 8px; color: #eef1f4; }
+:is(#type-pool-setting, #tier-pool-setting)[hidden] { display: none; }
+:is(#type-pool-setting, #tier-pool-setting) { position: relative; }
+:is(#type-pool-setting, #tier-pool-setting) .setting-label { font-weight: bold; margin-bottom: 8px; color: #eef1f4; }
 .type-pool-picker { position: relative; min-width: 180px; }
 .type-pool-picker summary {
     box-sizing: border-box;
@@ -1617,7 +1617,7 @@ body.reveal-active {
     background: #24282e;
     box-shadow: 0 10px 25px rgba(0,0,0,.4);
 }
-#type-pool-setting .type-pool-options label {
+:is(#type-pool-setting, #tier-pool-setting) .type-pool-options label {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1629,6 +1629,7 @@ body.reveal-active {
     cursor: pointer;
 }
 .type-pool-options input { accent-color: #6c9dff; }
+#tier-pool-select .type-pool-options { position: static; margin-top: 4px; width: 100%; }
 #type-pool-note { color: #bdcbe3; font-size: 12px; line-height: 1.4; max-width: 260px; }
 
 /* One-shot reveal accents: the orb clips the background effects itself. */
